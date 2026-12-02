@@ -106,6 +106,15 @@ Network clients: run `--http` and point them at `http://host:8001/mcp` instead.
 
 Smoke test: `uv run python tests/test_mcp.py`
 
+## Container image
+
+`Dockerfile` follows the `bdc-assist/ci` standard: UID `10001`, chroma DB at `DB_PATH=/data` (mount a persistent
+volume there, used by one process only). The default command serves the API (`/health`, `/search`, `/ingest/*`) on
+`$PORT` (default `8000`); the MCP server is
+`sh -c 'exec env MCP_HOST=0.0.0.0 MCP_PORT=${PORT:-8000} python -m r_doc_mcp.mcp_server --http'`.
+This template's CI builds and scans the image but never pushes it. In a repo made from it, set
+`push: ${{ github.event_name == 'push' }}` in `.github/workflows/ci.yml`.
+
 ## Tests
 
 ```bash
